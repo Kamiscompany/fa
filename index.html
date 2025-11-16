@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mosaico das Energias – Sala das Duas Sombras</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #05040a;
+      --card: #10101b;
+      --accent: #a56bff;
+      --accent-soft: rgba(165, 107, 255, 0.2);
+      --text: #f5f5ff;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --success: #4ade80;
+      --border: #27273a;
+      --ring-inner: #151524;
+      --ring-outer: #1b1b2c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1630 0, #05040a 60%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(145deg, rgba(10,10,18,0.96), rgba(8,8,15,0.98));
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      border: 1px solid var(--border);
+      box-shadow:
+        0 20px 50px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.02);
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .header-title span.icon {
+      font-size: 1.5rem;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(165, 107, 255, 0.8);
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .header-sub strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Área do mosaico */
+
+    .game-card {
+      background: radial-gradient(circle at top, #161623 0, #080712 60%);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 18px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .floor-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    .circle-container {
+      position: relative;
+      width: min(320px, 100%);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .outer-ring,
+    .inner-ring {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .outer-ring {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.03) 0, var(--ring-outer) 60%, transparent 85%);
+      box-shadow:
+        0 0 25px rgba(0,0,0,0.9),
+        0 0 0 2px rgba(255,255,255,0.02);
+    }
+
+    .inner-ring {
+      width: 65%;
+      height: 65%;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0, var(--ring-inner) 55%, transparent 82%);
+      box-shadow:
+        0 0 20px rgba(0,0,0,0.8),
+        0 0 0 2px rgba(255,255,255,0.02);
+    }
+
+    .center-core {
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1e1630, #0b0713);
+      box-shadow:
+        0 0 10px rgba(165,107,255,0.8),
+        0 0 24px rgba(116,63,214,0.9);
+      border: 1px solid rgba(208, 180, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.4rem;
+      text-shadow: 0 0 10px rgba(165,107,255,1);
+    }
+
+    .segment {
+      position: absolute;
+      width: 38%;
+      height: 22%;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: radial-gradient(circle at top, rgba(255,255,255,0.18), rgba(5,5,15,0.96));
+      box-shadow:
+        0 8px 16px rgba(0,0,0,0.75),
+        0 0 10px rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      cursor: default;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    /* Posições fixas dos setores: topo, direita, base, esquerda */
+
+    .pos-0 { /* topo */
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .pos-1 { /* direita */
+      top: 50%;
+      right: 4%;
+      transform: translateY(-50%);
+    }
+
+    .pos-2 { /* base */
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .pos-3 { /* esquerda */
+      top: 50%;
+      left: 4%;
+      transform: translateY(-50%);
+    }
+
+    /* Cores por energia */
+
+    .energy-PR { /* Prana */
+      background: radial-gradient(circle at top, rgba(190, 242, 255, 0.3), rgba(15, 23, 42, 0.98));
+      border-color: rgba(56, 189, 248, 0.7);
+      text-shadow: 0 0 6px rgba(56, 189, 248, 0.8);
+    }
+
+    .energy-MN { /* Mana */
+      background: radial-gradient(circle at top, rgba(221, 214, 254, 0.32), rgba(30, 27, 75, 0.98));
+      border-color: rgba(165, 107, 255, 0.8);
+      text-shadow: 0 0 6px rgba(165, 107, 255, 0.85);
+    }
+
+    .energy-AU { /* Aura */
+      background: radial-gradient(circle at top, rgba(252, 165, 165, 0.35), rgba(67, 20, 39, 0.98));
+      border-color: rgba(248, 113, 113, 0.85);
+      text-shadow: 0 0 6px rgba(248, 113, 113, 0.85);
+    }
+
+    .energy-FZ { /* Forze */
+      background: radial-gradient(circle at top, rgba(190, 242, 100, 0.33), rgba(21, 41, 28, 0.98));
+      border-color: rgba(132, 204, 22, 0.9);
+      text-shadow: 0 0 6px rgba(190, 242, 100, 0.85);
+    }
+
+    /* Efeitos de rotação visual */
+
+    .outer-ring.rotating,
+    .inner-ring.rotating {
+      animation: wobble 0.25s ease-out;
+    }
+
+    @keyframes wobble {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(3deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .portal-glow {
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      box-shadow:
+        0 0 35px rgba(168, 85, 247, 0.28),
+        0 0 80px rgba(79, 70, 229, 0.33);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .portal-glow.active {
+      opacity: 1;
+    }
+
+    /* Painel lateral */
+
+    .side-card {
+      background: linear-gradient(160deg, rgba(10,10,18,0.96), rgba(12,10,30,0.98));
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      padding: 8px 14px;
+      background: radial-gradient(circle at top, rgba(248,250,252,0.04), rgba(15,23,42,0.95));
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition:
+        background 0.16s ease,
+        transform 0.1s ease,
+        box-shadow 0.16s ease,
+        border-color 0.16s ease;
+    }
+
+    button span.icon-btn {
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background: radial-gradient(circle at top, rgba(248,250,252,0.1), rgba(15,23,42,0.98));
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15,23,42,0.75);
+      border-color: rgba(165, 107, 255, 0.8);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    button.primary {
+      border-color: rgba(165,107,255,0.9);
+      background: radial-gradient(circle at top, rgba(165,107,255,0.15), rgba(30,27,75,0.98));
+    }
+
+    button.danger {
+      border-color: rgba(248,113,113,0.9);
+      background: radial-gradient(circle at top, rgba(248,113,113,0.1), rgba(67,20,20,0.98));
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-row span.value {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .status-row span.bad {
+      color: var(--danger);
+    }
+
+    .status-row span.good {
+      color: var(--success);
+    }
+
+    .message {
+      margin-top: 8px;
+      min-height: 40px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      color: var(--muted);
+    }
+
+    .message.strong {
+      color: var(--accent);
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .tip-box {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .tip-box strong {
+      color: var(--accent);
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+    }
+
+    .legend-dot.PR { background: linear-gradient(135deg, #22d3ee, #0ea5e9); }
+    .legend-dot.MN { background: linear-gradient(135deg, #a855f7, #6366f1); }
+    .legend-dot.AU { background: linear-gradient(135deg, #fb7185, #f97316); }
+    .legend-dot.FZ { background: linear-gradient(135deg, #a3e635, #22c55e); }
+
+    .small-note {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div class="header-title">
+        <span class="icon">✦</span>
+        <span>Sala das Duas Sombras</span>
+      </div>
+      <div class="header-sub">
+        Gire o <strong>mosaico de energias</strong> como se fosse o chão da biblioteca.  
+        Quando <strong>PRANA alinhar com MANA</strong> em um ponto, e <strong>AURA alinhar com FORZE</strong> em outro,
+        o <strong>portal para a Cidade de Sangue</strong> se abre.
+      </div>
+    </div>
+
+    <!-- Carta com o chão/mosaico -->
+    <div class="game-card">
+      <div class="floor-label">Chão da Sala · Mosaico Interlógico</div>
+      <div class="circle-container" id="circleContainer">
+        <div class="portal-glow" id="portalGlow"></div>
+
+        <div class="outer-ring" id="outerRing">
+          <div class="segment pos-0" data-ring="outer" data-pos="0"></div>
+          <div class="segment pos-1" data-ring="outer" data-pos="1"></div>
+          <div class="segment pos-2" data-ring="outer" data-pos="2"></div>
+          <div class="segment pos-3" data-ring="outer" data-pos="3"></div>
+        </div>
+
+        <div class="inner-ring" id="innerRing">
+          <div class="segment pos-0" data-ring="inner" data-pos="0"></div>
+          <div class="segment pos-1" data-ring="inner" data-pos="1"></div>
+          <div class="segment pos-2" data-ring="inner" data-pos="2"></div>
+          <div class="segment pos-3" data-ring="inner" data-pos="3"></div>
+        </div>
+
+        <div class="center-core">
+          ✶
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel com controles e explicação -->
+    <div class="side-card">
+      <div class="section-title">Controles do Mosaico</div>
+      <div class="controls">
+        <button id="rotateCW">
+          <span class="icon-btn">⟳</span>
+          Girar horário
+        </button>
+        <button id="rotateCCW">
+          <span class="icon-btn">⟲</span>
+          Girar anti-horário
+        </button>
+        <button id="checkAlignment" class="primary">
+          <span class="icon-btn">✧</span>
+          Verificar alinhamento
+        </button>
+        <button id="resetPuzzle" class="danger">
+          <span class="icon-btn">⨂</span>
+          Reiniciar
+        </button>
+      </div>
+
+      <div class="status-row">
+        <span>Movimentos: <span id="moves" class="value">0</span></span>
+        <span>Erros: <span id="errors" class="value">0</span>/<span>3</span></span>
+      </div>
+
+      <div class="message" id="message">
+        Gire o mosaico. Cada giro movimenta o anel interno em um sentido e o externo no sentido oposto.
+      </div>
+
+      <div class="tip-box">
+        <strong>Objetivo:</strong>  
+        <br>• Em um mesmo ponto, o anel interno deve mostrar <strong>PR</strong> e o externo <strong>MN</strong>.  
+        <br>• Em outro ponto, o anel interno deve mostrar <strong>AU</strong> e o externo <strong>FZ</strong>.  
+        <br>Quando isso acontecer ao mesmo tempo, o chão “racha” e o portal desperta.
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot PR"></span> <span>PR – Prana</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot MN"></span> <span>MN – Mana</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot AU"></span> <span>AU – Aura</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot FZ"></span> <span>FZ – Forze</span>
+        </div>
+      </div>
+
+      <div class="small-note">
+        Após <strong>3 verificações erradas</strong>, as “sombras” se mexem: o mosaico é embaralhado de novo.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Energias disponíveis
+    const ENERGIES = ["PR", "MN", "AU", "FZ"];
+
+    // Estado dos anéis (ordem: topo, direita, base, esquerda)
+    let outer = [];
+    let inner = [];
+
+    let moves = 0;
+    let errors = 0;
+    const maxErrors = 3;
+    let solved = false;
+
+    const movesEl = document.getElementById("moves");
+    const errorsEl = document.getElementById("errors");
+    const messageEl = document.getElementById("message");
+    const portalGlow = document.getElementById("portalGlow");
+    const outerRingEl = document.getElementById("outerRing");
+    const innerRingEl = document.getElementById("innerRing");
+
+    const rotateCWBtn = document.getElementById("rotateCW");
+    const rotateCCWBtn = document.getElementById("rotateCCW");
+    const checkBtn = document.getElementById("checkAlignment");
+    const resetBtn = document.getElementById("resetPuzzle");
+
+    // Util: embaralhar array
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Renderizar visualmente os anéis
+    function renderRings() {
+      const outerSegments = document.querySelectorAll('.outer-ring .segment');
+      const innerSegments = document.querySelectorAll('.inner-ring .segment');
+
+      outerSegments.forEach((seg, i) => {
+        const energy = outer[i];
+        seg.textContent = energy;
+        seg.className = "segment pos-" + i + " energy-" + energy;
+      });
+
+      innerSegments.forEach((seg, i) => {
+        const energy = inner[i];
+        seg.textContent = energy;
+        seg.className = "segment pos-" + i + " energy-" + energy;
+      });
+    }
+
+    // Checar se o puzzle está resolvido
+    function isSolved() {
+      let pair1 = false; // PR + MN
+      let pair2 = false; // AU + FZ
+
+      for (let i = 0; i < 4; i++) {
+        if (inner[i] === "PR" && outer[i] === "MN") {
+          pair1 = true;
+        }
+        if (inner[i] === "AU" && outer[i] === "FZ") {
+          pair2 = true;
+        }
+      }
+      return pair1 && pair2;
+    }
+
+    // Efeito rápido de "balanço" nos anéis
+    function wobbleRings() {
+      outerRingEl.classList.add("rotating");
+      innerRingEl.classList.add("rotating");
+      setTimeout(() => {
+        outerRingEl.classList.remove("rotating");
+        innerRingEl.classList.remove("rotating");
+      }, 220);
+    }
+
+    // Girar horário: interno +1, externo -1
+    function rotateCW() {
+      if (solved) return;
+      wobbleRings();
+
+      // interno: horário → último vira primeiro (shift para direita)
+      inner.unshift(inner.pop());
+      // externo: anti-horário → primeiro vira último
+      outer.push(outer.shift());
+
+      moves++;
+      movesEl.textContent = moves;
+      messageEl.textContent = "O mosaico desliza como engrenagens ancestrais...";
+      messageEl.className = "message";
+
+      renderRings();
+      if (isSolvedNow()) return;
+    }
+
+    // Girar anti-horário: interno -1, externo +1
+    function rotateCCW() {
+      if (solved) return;
+      wobbleRings();
+
+      // interno: anti-horário → primeiro vira último
+      inner.push(inner.shift());
+      // externo: horário → último vira primeiro
+      outer.unshift(outer.pop());
+
+      moves++;
+      movesEl.textContent = moves;
+      messageEl.textContent = "As sombras torcem o chão na direção contrária.";
+      messageEl.className = "message";
+
+      renderRings();
+      if (isSolvedNow()) return;
+    }
+
+    function isSolvedNow() {
+      if (isSolved()) {
+        solved = true;
+        portalGlow.classList.add("active");
+        messageEl.textContent =
+          "O chão se racha com luz roxa. O portal bibliotecário desperta: Eathia ↔ Cidade de Sangue.";
+        messageEl.className = "message success strong";
+        return true;
+      }
+      return false;
+    }
+
+    // Verificar manualmente (conta erro)
+    function checkAlignment() {
+      if (solved) {
+        messageEl.textContent =
+          "O portal já está ativo. Agora é decisão do grupo atravessar ou não...";
+        messageEl.className = "message success";
+        return;
+      }
+
+      if (isSolved()) {
+        isSolvedNow();
+        return;
+      }
+
+      errors++;
+      errorsEl.textContent = errors;
+      const remaining = maxErrors - errors;
+
+      if (remaining > 0) {
+        messageEl.textContent =
+          `As sombras riem em eco. O padrão ainda está errado. Restam ${remaining} tentativa(s) antes de o mosaico se rearranjar sozinho.`;
+        messageEl.className = "message error";
+      } else {
+        // Embaralhar tudo de novo
+        scramblePuzzle(true);
+      }
+    }
+
+    // Embaralhar puzzle, opcionalmente como "sombras trocando"
+    function scramblePuzzle(asPunishment = false) {
+      const baseOuter = shuffle(ENERGIES);
+      const baseInner = shuffle(ENERGIES);
+
+      outer = baseOuter;
+      inner = baseInner;
+
+      // Garantir que não comece resolvido à toa
+      if (isSolved()) {
+        // Rotaciona um pouco se caiu perfeito por acaso
+        inner.unshift(inner.pop());
+      }
+
+      renderRings();
+
+      moves = 0;
+      errors = 0;
+      movesEl.textContent = moves;
+      errorsEl.textContent = errors;
+      solved = false;
+      portalGlow.classList.remove("active");
+
+      if (asPunishment) {
+        messageEl.textContent =
+          "As sombras trocam de lugar e o mosaico se rearranja sozinho. Você sente o chão rir de você.";
+        messageEl.className = "message error strong";
+      } else {
+        messageEl.textContent =
+          "Você sente o chão vibrar levemente. O mosaico se recompõe em um novo padrão.";
+        messageEl.className = "message";
+      }
+    }
+
+    // Reiniciar manualmente
+    function resetPuzzle() {
+      scramblePuzzle(false);
+    }
+
+    // Inicializar estado
+    function init() {
+      scramblePuzzle(false);
+    }
+
+    rotateCWBtn.addEventListener("click", rotateCW);
+    rotateCCWBtn.addEventListener("click", rotateCCW);
+    checkBtn.addEventListener("click", checkAlignment);
+    resetBtn.addEventListener("click", resetPuzzle);
+
+    init();
+  </script>
+</body>
+</html>
